@@ -217,10 +217,11 @@ fi
 
 log "Sending notification..."
 HTTP_STATUS="$(
-   curl -s -o /dev/null -w "%{http_code}" -X POST "$WEBHOOK_URL" \
+   curl -s --connect-timeout 10 --max-time 30 \
+      -o /dev/null -w "%{http_code}" -X POST "$WEBHOOK_URL" \
       -H "Content-Type: application/json" \
       --data-binary @- <<<"$PAYLOAD"
-)"
+)" || die "notification delivery failed (curl exit $?)"
 log "  HTTP Response: $HTTP_STATUS"
 
 if [[ "$HTTP_STATUS" -ge 200 && "$HTTP_STATUS" -lt 300 ]]; then
